@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Planner Fofo 🌸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&family=Fredoka:wght@400;500;600;700&display=swap');
+
+        body {
+            background: linear-gradient(135deg, #ffffff 0%, #ffe0f0 100%);
+            font-family: 'Fredoka', sans-serif;
+            padding: 30px 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-family: 'Comfortaa', cursive;
+            font-size: 48px;
+            color: #ff1493;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(255, 20, 147, 0.1);
+        }
+
+        .header p {
+            color: #ff4d94;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .flower-decoration {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 28px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .planner-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(255, 20, 147, 0.15);
+            border: 3px solid #ffb3d9;
+            overflow-x: auto;
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(5, 1fr);
+            gap: 1px;
+            background: linear-gradient(to bottom, #ffb3d9, #ff4d94);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .time-header {
+            background: linear-gradient(135deg, #ff1493, #ff4d94);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            text-align: center;
+            border-right: 3px solid #ffb3d9;
+        }
+
+        .day-header {
+            background: linear-gradient(135deg, #ff1493, #ff4d94);
+            color: white;
+            padding: 20px 15px;
+            font-weight: 700;
+            text-align: center;
+            font-size: 18px;
+            border-right: 3px solid #ffb3d9;
+            position: relative;
+        }
+
+        .day-header::after {
+            content: attr(data-emoji);
+            display: block;
+            font-size: 24px;
+            margin-top: 5px;
+        }
+
+        .time-slot {
+            background: white;
+            padding: 12px 8px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #ff1493;
+            border-right: 3px solid #ffb3d9;
+            border-bottom: 3px solid #ffb3d9;
+        }
+
+        .planner-cell {
+            background: white;
+            padding: 15px 10px;
+            border-right: 3px solid #ffb3d9;
+            border-bottom: 3px solid #ffb3d9;
+            min-height: 60px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 15px;
+            overflow-y: auto;
+            max-height: 80px;
+            word-wrap: break-word;
+            color: #ff1493;
+            font-weight: 500;
+        }
+
+        .planner-cell:hover {
+            background: linear-gradient(135deg, #fff0f8, #ffe0f0);
+            box-shadow: inset 0 0 15px rgba(255, 20, 147, 0.1);
+            transform: scale(1.02);
+        }
+
+        .planner-cell.active {
+            background: linear-gradient(135deg, #ffe0f0, #ffb3d9);
+            border: 2px dashed #ff1493;
+        }
+
+        .planner-cell::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            background: #ff4d94;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .planner-cell:hover::before {
+            opacity: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border: 3px solid #ffb3d9;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(255, 20, 147, 0.2);
+            animation: slideUp 0.4s ease;
+        }
+
+        .modal-header {
+            font-size: 22px;
+            color: #ff1493;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 2px solid #ff4d94;
+            border-radius: 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #ff1493;
+            box-shadow: 0 0 10px rgba(255, 20, 147, 0.2);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #ff1493, #ff4d94);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.3);
+        }
+
+        .btn-cancel {
+            background: #ffe0f0;
+            color: #ff1493;
+            flex: 1;
+        }
+
+        .btn-cancel:hover {
+            background: #ffd0e8;
+        }
+
+        .btn-delete {
+            background: #ffc0d9;
+            color: #c41e6f;
+        }
+
+        .btn-delete:hover {
+            background: #ffb3d0;
+        }
+
+        .close {
+            color: #ff1493;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .close:hover {
+            transform: rotate(90deg);
+        }
+
+        .floating-flower {
+            position: fixed;
+            font-size: 40px;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: drift 20s infinite linear;
+        }
+
+        .flower1 { top: 10%; left: 5%; animation: drift 25s infinite linear; }
+        .flower2 { top: 20%; right: 8%; animation: drift 30s infinite linear reverse; }
+        .flower3 { bottom: 15%; left: 10%; animation: drift 28s infinite linear; }
+        .flower4 { bottom: 20%; right: 5%; animation: drift 32s infinite linear reverse; }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes drift {
+            0% { transform: translateX(0) translateY(0) rotate(0deg); }
+            100% { transform: translateX(100px) translateY(-100px) rotate(360deg); }
+        }
+
+        .legend {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffe0f0, #ffb3d9);
+            border-radius: 15px;
+            border: 2px solid #ff4d94;
+            text-align: center;
+            color: #ff1493;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .planner-grid {
+                grid-template-columns: 70px repeat(2, 1fr);
+            }
+
+            .header h1 {
+                font-size: 36px;
+            }
+
+            .planner-container {
+                padding: 15px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #fce7f3;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #f472b6;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #d946a6;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-flower flower1">🌸</div>
+    <div class="floating-flower flower2">🌺</div>
+    <div class="floating-flower flower3">🌼</div>
+    <div class="floating-flower flower4">🌷</div>
+
+    <div class="header">
+        <h1>✨ Planner da Princesa ✨</h1>
+        <p>Organize sua semana com estilo!</p>
+        <div class="flower-decoration">
+            <span>🌸</span>
+            <span>🦋</span>
+            <span>🌺</span>
+            <span>💕</span>
+            <span>🌷</span>
+            <span>🦋</span>
+            <span>🌼</span>
+        </div>
+    </div>
+
+    <div class="planner-container">
+        <div class="planner-grid" id="plannerGrid">
+            <!-- Cabeçalho de horários -->
+            <div class="time-header">HORA</div>
+            <div class="day-header" data-emoji="📚">SEG</div>
+            <div class="day-header" data-emoji="🎨">TER</div>
+            <div class="day-header" data-emoji="⚽">QUA</div>
+            <div class="day-header" data-emoji="💃">QUI</div>
+            <div class="day-header" data-emoji="🎉">SEX</div>
+        </div>
+    </div>
+
+    <div class="legend">
+        💡 Clique em qualquer célula para adicionar suas tarefas! Você pode editar ou deletar depois.
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="modal-header">✏️ Adicionar Atividade</div>
+            <input type="text" id="taskInput" class="modal-input" placeholder="O que você vai fazer?" maxlength="150">
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+                <button class="btn btn-save" onclick="saveTask()">Salvar 💫</button>
+            </div>
+            <div id="deleteBtn" style="margin-top: 15px;">
+                <button class="btn btn-delete" onclick="deleteTask()" style="width: 100%;">Deletar Atividade</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const hoursStart = 6;
+        const hoursEnd = 21;
+        const days = ['seg', 'ter', 'qua', 'qui', 'sex'];
+        let currentCell = null;
+        let tasks = {};
+
+        // Inicializar grid
+        function initializeGrid() {
+            const grid = document.getElementById('plannerGrid');
+            
+            for (let hour = hoursStart; hour <= hoursEnd; hour++) {
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                timeSlot.textContent = `${hour}:00`;
+                grid.appendChild(timeSlot);
+
+                for (let day = 0; day < days.length; day++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'planner-cell';
+                    cell.id = `cell-${day}-${hour}`;
+                    cell.onclick = () => openModal(day, hour);
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        // Carregar tarefas do localStorage
+        function loadTasks() {
+            const saved = localStorage.getItem('plannerTasks');
+            if (saved) {
+                tasks = JSON.parse(saved);
+                renderTasks();
+            }
+        }
+
+        // Renderizar tarefas
+        function renderTasks() {
+            days.forEach((day, dayIndex) => {
+                for (let hour = hoursStart; hour <= hoursEnd; hour++) {
+                    const cell = document.getElementById(`cell-${dayIndex}-${hour}`);
+                    const key = `${dayIndex}-${hour}`;
+                    if (tasks[key]) {
+                        cell.textContent = tasks[key];
+                        cell.classList.add('active');
+                    } else {
+                        cell.textContent = '';
+                        cell.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // Salvar tarefas
+        function saveTasks() {
+            localStorage.setItem('plannerTasks', JSON.stringify(tasks));
+        }
+
+        // Abrir modal
+        function openModal(day, hour) {
+            currentCell = { day, hour };
+            const key = `${day}-${hour}`;
+            const taskInput = document.getElementById('taskInput');
+            taskInput.value = tasks[key] || '';
+            
+            const deleteBtn = document.getElementById('deleteBtn');
+            deleteBtn.style.display = tasks[key] ? 'block' : 'none';
+            
+            document.getElementById('modal').style.display = 'block';
+            taskInput.focus();
+        }
+
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            currentCell = null;
+        }
+
+        // Salvar tarefa
+        function saveTask() {
+            if (currentCell) {
+                const taskText = document.getElementById('taskInput').value.trim();
+                const key = `${currentCell.day}-${currentCell.hour}`;
+                
+                if (taskText) {
+                    tasks[key] = taskText;
+                } else {
+                    delete tasks[key];
+                }
+                
+                saveTasks();
+                renderTasks();
+                closeModal();
+            }
+        }
+
+        // Deletar tarefa
+        function deleteTask() {
+            if (currentCell) {
+                const key = `${currentCell.day}-${currentCell.hour}`;
+                delete tasks[key];
+                saveTasks();
+                renderTasks();
+                closeModal();
+            }
+        }
+
+        // Fechar modal ao clicar no X
+        document.querySelector('.close').onclick = closeModal;
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Permite salvar com Enter
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter' && document.getElementById('modal').style.display === 'block') {
+                saveTask();
+            }
+        });
+
+        // Inicializar
+        initializeGrid();
+        loadTasks();
+    </script>
+</body>
+</html>
